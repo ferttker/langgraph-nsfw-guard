@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM NSFW Detection · 可视化</title>
+  <link rel="stylesheet" href="/web/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <span>LLM NSFW Detection</span>
+    </div>
+    <div class="model-tag" id="modelTag">model: loading...</div>
+  </header>
+
+  <main class="container">
+    <!-- 左侧:输入区 -->
+    <section class="panel input-panel">
+      <h2>输入</h2>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="file">上传文件</button>
+        <button class="tab" data-tab="url">图片 URL</button>
+      </div>
+
+      <!-- 文件上传 -->
+      <div class="tab-pane active" id="pane-file">
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" hidden />
+          <div class="dz-inner">
+            <div class="dz-icon">⬆</div>
+            <div class="dz-text">点击或拖拽图片到此处</div>
+            <div class="dz-hint">JPG / PNG / GIF / WebP · ≤ 20MB</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- URL 输入 -->
+      <div class="tab-pane" id="pane-url">
+        <input type="text" id="urlInput" class="url-input"
+               placeholder="https://example.com/image.jpg" />
+      </div>
+
+      <!-- 预览 -->
+      <div class="preview" id="preview" hidden>
+        <img id="previewImg" alt="preview" />
+        <div class="preview-meta" id="previewMeta"></div>
+      </div>
+
+      <button class="btn-primary" id="submitBtn" disabled>
+        <span class="btn-label">开始检测</span>
+        <span class="spinner" hidden></span>
+      </button>
+    </section>
+
+    <!-- 右侧:结果区 -->
+    <section class="panel result-panel">
+      <h2>检测结果</h2>
+
+      <div class="empty" id="emptyResult">
+        <div class="empty-icon">◇</div>
+        <div>暂无结果</div>
+        <div class="empty-hint">选择图片后点击"开始检测"</div>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <!-- 顶部结论卡 -->
+        <div class="verdict" id="verdict">
+          <div class="verdict-label" id="verdictLabel">--</div>
+          <div class="verdict-suggestion" id="verdictSuggestion">--</div>
+        </div>
+
+        <!-- 分数条 -->
+        <div class="scores">
+          <div class="score-row">
+            <div class="score-head">
+              <span>NSFW Score</span>
+              <span id="nsfwScoreText">0.00</span>
+            </div>
+            <div class="bar"><div class="bar-fill nsfw" id="nsfwBar"></div></div>
+          </div>
+          <div class="score-row">
+            <div class="score-head">
+              <span>Normal Score</span>
+              <span id="normalScoreText">0.00</span>
+            </div>
+            <div class="bar"><div class="bar-fill normal" id="normalBar"></div></div>
+          </div>
+          <div class="score-row">
+            <div class="score-head">
+              <span>Confidence</span>
+              <span id="confText">0.00</span>
+            </div>
+            <div class="bar"><div class="bar-fill conf" id="confBar"></div></div>
+          </div>
+        </div>
+
+        <!-- 元数据 -->
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-key">Risk Level</div>
+            <div class="meta-val" id="riskLevel">--</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Label</div>
+            <div class="meta-val" id="labelVal">--</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Is NSFW</div>
+            <div class="meta-val" id="isNsfw">--</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Inference</div>
+            <div class="meta-val" id="inferMs">-- ms</div>
+          </div>
+        </div>
+
+        <!-- 判定理由 -->
+        <div class="reason-box">
+          <div class="reason-head">判定依据</div>
+          <div class="reason-body" id="reasonText">--</div>
+        </div>
+
+        <!-- 原始 JSON -->
+        <details class="raw">
+          <summary>Raw JSON</summary>
+          <pre id="rawJson"></pre>
+        </details>
+      </div>
+
+      <div class="error" id="errorBox" hidden>
+        <div class="error-title">请求失败</div>
+        <pre id="errorText"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="/web/app.js"></script>
+</body>
+</html>
